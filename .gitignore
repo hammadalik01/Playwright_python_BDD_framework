@@ -22,3 +22,5 @@ screenshots/
 
 # IDE
 .idea/
+
+logs/
