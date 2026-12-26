@@ -46,7 +46,7 @@ class ModulesPage(BasePage):
         leave_checkbox = self.page.locator(self.leave_module)
 
         if leave_checkbox.is_checked():
-            self.click_element(self.leave_module_toggle)
+            leave_checkbox.uncheck()
 
         expect(leave_checkbox).not_to_be_checked()
 
@@ -67,7 +67,7 @@ class ModulesPage(BasePage):
         leave_checkbox = self.page.locator(self.leave_module)
 
         if not leave_checkbox.is_checked():
-            self.click_element(self.leave_module_toggle)
+            leave_checkbox.check()
 
         expect(leave_checkbox).to_be_checked()
 

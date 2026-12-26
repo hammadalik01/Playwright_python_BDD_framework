@@ -1,22 +1,24 @@
-# Python
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
 __pycache__/
 *.py[cod]
 
-# Virtual environment
-.venv/
-
-# Test reports
-allure-results/
-allure-report/
-
-# Logs
-logs/
+# Pytest
+.pytest_cache/
 
 # Authentication
 .auth/
+user_state_*.json
 
-# Environment variables
-config/qa.env
+# Allure
+allure-results/
+allure-report/
+
+# Screenshots
+screenshots/
 
 # IDE
 .idea/

@@ -1,11 +1,9 @@
 import os
 import pytest
 import allure
-
 from playwright.sync_api import sync_playwright
 from pages.loginPage import LoginPage
 from utilities.config_reader import ConfigReader
-
 
 # --------------------------------------------------
 # Authentication State Path
@@ -22,7 +20,6 @@ def get_auth_state_path(worker_id):
             auth_file_name
         )
     )
-
 
 # --------------------------------------------------
 # Playwright and Browser Fixtures

@@ -1,5 +1,6 @@
 
 from pages.basePage import BasePage
+from testData.test_data import TestData
 
 
 class EducationPage(BasePage):
@@ -16,12 +17,9 @@ class EducationPage(BasePage):
     success_toast = ".oxd-toast--success"
 
     # Edit Education Locators
-    edit_input = "//input[@class='oxd-input oxd-input--focus']"
-    edit_education_name_input = "form"
-    edit_button = "//div[@role='table']//div[1]//div[1]//div[3]//div[1]//button[2]//i[1]"
+    edit_education_name_input = "form.oxd-form input.oxd-input"
 
     # Locators for Delete
-    delete_button = "div:nth-child(4) > .oxd-table-row > div:nth-child(3) > .oxd-table-cell-actions > button"
     confirm_delete_button = "//button[normalize-space()='Yes, Delete']"
 
     # Actions
@@ -57,28 +55,85 @@ class EducationPage(BasePage):
         self.verify_element_visible(self.success_toast)
         self.verify_element_contains_text(self.success_toast, message)
 
+    def verify_education_exists(self, education_name):
+
+        education_row = self.page.get_by_role("row").filter(
+            has_text=education_name
+        )
+
+        education_row.wait_for(state="visible")
+
     # Actions For Education Update
-    def click_edit_button(self):
-        self.click_element(self.edit_button)
+    def click_edit_button(self, education_name):
 
-    def edit_education_name(self, education_name):
-        self.page.locator(self.edit_education_name_input).get_by_role("textbox").fill(education_name)
-
-    def edit_education(self, education_name):
-        self.click_edit_button()
-        self.edit_education_name(education_name)
-        self.click_save_button()
-
-    # Actions For Delete
-    def click_delete_button(self, education_name):
         row = self.page.get_by_role("row").filter(
             has_text=education_name
         )
-        row.get_by_role("button").first.click()
+
+        row.wait_for(state="visible")
+
+        edit_button = row.locator(
+            "button:has(i.bi-pencil-fill)"
+        )
+
+        edit_button.wait_for(state="visible")
+        edit_button.click()
+
+    def edit_education_name(self, education_name):
+
+        name_input = self.page.locator(
+            self.edit_education_name_input
+        )
+
+        name_input.wait_for(state="visible")
+        name_input.fill(education_name)
+
+    def edit_education(self, existing_name, new_name):
+
+        self.click_edit_button(existing_name)
+
+        self.edit_education_name(new_name)
+
+        edit_form = self.page.locator("form.oxd-form")
+
+        edit_save_button = edit_form.get_by_role(
+            "button",
+            name="Save"
+        )
+
+        edit_save_button.wait_for(state="visible")
+        edit_save_button.click()
+
+        self.verify_success_message(TestData.SUCCESS_UPDATE_MESSAGE)
+
+        self.page.get_by_role("row").filter(
+            has_text=new_name
+        ).wait_for(state="visible")
+
+        self.page.get_by_role("row").filter(
+            has_text=existing_name
+        ).wait_for(state="hidden")
+
+    # Actions For Delete
+    def click_delete_button(self, education_name):
+
+        row = self.page.get_by_role("row").filter(
+            has_text=education_name
+        )
+
+        row.wait_for(state="visible")
+
+        delete_button = row.locator(
+            "button:has(i.bi-trash)"
+        )
+
+        delete_button.click()
 
     def confirm_delete_education(self):
         self.click_element(self.confirm_delete_button)
 
     def delete_education(self, education_name):
+
         self.click_delete_button(education_name)
+
         self.confirm_delete_education()

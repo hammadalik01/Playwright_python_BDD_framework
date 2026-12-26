@@ -43,24 +43,40 @@ class NationalityPage(BasePage):
 
         counted_records = 0
 
-        page_numbers = self.page.locator(
-            self.pagination_buttons
+        rows = self.page.locator(self.nationality_rows)
+
+        next_button = self.page.locator(
+            "//nav[@aria-label='Pagination Navigation']//button"
+            "[contains(@class,'oxd-pagination-page-item--previous-next')]"
+            "[.//i[contains(@class,'bi-chevron-right')]]"
         )
 
-        total_pages = page_numbers.count()
+        page_buttons = self.page.locator(
+            "//nav[@aria-label='Pagination Navigation']//button"
+            "[contains(@class,'oxd-pagination-page-item--page')]"
+        )
 
-        for i in range(1, total_pages):
+        while True:
 
-            page_numbers.nth(i).click()
-
-            rows = self.page.locator(
-                self.nationality_rows
-            )
-
+            # Count records on the current page
             expect(rows.first).to_be_visible()
 
             current_page_rows = rows.count()
-
             counted_records += current_page_rows
+
+            # If Next arrow exists, click it
+            if next_button.count() > 0:
+
+                next_button.click()
+
+            else:
+
+                # Next arrow has changed into the final page number
+                last_page_button = page_buttons.last
+
+                if "page-selected" in last_page_button.get_attribute("class"):
+                    break
+
+                last_page_button.click()
 
         return counted_records

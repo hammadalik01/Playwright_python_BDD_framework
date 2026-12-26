@@ -1,14 +1,16 @@
-import pytest
 import allure
+from pytest_bdd import scenarios, given, when, then, parsers
+
 from pages.loginPage import LoginPage
 from utilities.config_reader import ConfigReader
 from utilities.logger import logger
 
 
-@allure.title("Verify Successful Login")
-@allure.description("Verify login with valid credentials.")
-@pytest.mark.order(1)
-def test_valid_login(page):
+scenarios("../features/login.feature")
+
+
+@given("the user opens the application login page")
+def open_login_page(page):
 
     logger.info("========== Login Test Started ==========")
 
@@ -18,6 +20,10 @@ def test_valid_login(page):
         page.goto(ConfigReader.QA_URL)
 
         logger.info("Login page opened successfully")
+
+
+@when("the user enters valid credentials")
+def enter_valid_credentials(page):
 
     with allure.step("Enter valid credentials"):
         logger.info("Starting login process")
@@ -30,6 +36,10 @@ def test_valid_login(page):
         )
 
         logger.info("Login actions completed")
+
+
+@then("the user should be redirected to the dashboard")
+def verify_dashboard_navigation(page):
 
     with allure.step("Verify dashboard navigation"):
         logger.info("Verifying dashboard navigation")
